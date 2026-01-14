@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Riwayat Pemesanan - Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Grand<span>Hotel</span></a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="rooms.html">Kamar</a></li>
+                <li><a href="booking.html">Pemesanan</a></li>
+                <li><a href="customer-history.html">Riwayat</a></li>
+                <li><a href="admin-login.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- History Section -->
+    <div style="height: 70px;"></div>
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Riwayat Pemesanan Anda</h2>
+                <p>Lihat semua pemesanan dan status pembayaran</p>
+            </div>
+
+            <div id="loginPrompt" style="display: none; text-align: center; padding: 3rem; background: var(--white); border-radius: 12px;">
+                <h3 style="color: var(--primary-color); margin-bottom: 1rem;">Masukkan Email Anda</h3>
+                <p style="color: var(--text-gray); margin-bottom: 2rem;">Untuk melihat riwayat pemesanan</p>
+                <div style="max-width: 400px; margin: 0 auto;">
+                    <input type="email" id="customerEmailInput" class="form-control" placeholder="email@example.com" style="margin-bottom: 1rem;">
+                    <button onclick="loadHistory()" class="btn btn-primary" style="width: 100%;">Lihat Riwayat</button>
+                </div>
+            </div>
+
+            <div id="historyContent" style="display: none;">
+                <div style="background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 2rem;">
+                    <div class="d-flex justify-between align-center">
+                        <div>
+                            <h3 style="color: var(--primary-color);">Email: <span id="customerEmailDisplay"></span></h3>
+                        </div>
+                        <button onclick="logout()" class="btn btn-secondary">Ganti Email</button>
+                    </div>
+                </div>
+
+                <div id="bookingsList"></div>
+
+                <div id="noBookings" style="display: none; text-align: center; padding: 3rem; background: var(--white); border-radius: 12px;">
+                    <h3 style="color: var(--text-gray);">Belum Ada Pemesanan</h3>
+                    <p style="margin: 1rem 0;">Anda belum memiliki riwayat pemesanan</p>
+                    <a href="booking.html" class="btn btn-primary">Pesan Kamar</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h3>Grand Hotel</h3>
+                <p>Hotel bintang 5 dengan pelayanan terbaik di kota</p>
+            </div>
+            <div>
+                <h3>Kontak</h3>
+                <p>Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fb92959d94bb9c899a959f93948f9e97d5989496">[email&#160;protected]</a></p>
+                <p>Telepon: xx xxxx xxxx xxx</p>
+                <p>Alamat: Jl. Pramuka No. xx, Kuningan</p>
+            </div>
+            <div>
+                <h3>Jam Operasional</h3>
+                <p>Check-in: 14:00</p>
+                <p>Check-out: 12:00</p>
+                <p>Resepsionis: 24 Jam</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Grand Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const session = SessionManager.getSession();
+            
+            if (session && session.userType === 'customer') {
+                document.getElementById('customerEmailInput').value = session.userData.email;
+                loadHistory();
+            } else {
+                document.getElementById('loginPrompt').style.display = 'block';
+            }
+        });
+        
+        function loadHistory() {
+            const email = document.getElementById('customerEmailInput').value;
+            
+            if (!validateEmail(email)) {
+                alert('Email tidak valid');
+                return;
+            }
+            
+            SessionManager.setSession('customer', { email: email });
+            
+            document.getElementById('loginPrompt').style.display = 'none';
+            document.getElementById('historyContent').style.display = 'block';
+            document.getElementById('customerEmailDisplay').textContent = email;
+            
+            const bookings = DataManager.getBookingsByCustomer(email);
+            const bookingsList = document.getElementById('bookingsList');
+            const noBookings = document.getElementById('noBookings');
+            
+            if (bookings.length === 0) {
+                noBookings.style.display = 'block';
+                bookingsList.innerHTML = '';
+                return;
+            }
+            
+            noBookings.style.display = 'none';
+            bookingsList.innerHTML = '';
+            
+            bookings.reverse().forEach(booking => {
+                const bookingCard = document.createElement('div');
+                bookingCard.style.cssText = 'background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 1.5rem;';
+                
+                const statusBadge = booking.status === 'confirmed' ? 
+                    '<span class="badge badge-success">Dikonfirmasi</span>' : 
+                    '<span class="badge badge-warning">Menunggu</span>';
+                
+                const paymentBadge = booking.paymentStatus === 'paid' ? 
+                    '<span class="badge badge-success">Lunas</span>' : 
+                    '<span class="badge badge-danger">Belum Bayar</span>';
+                
+                const bookingDate = new Date(booking.createdAt).toLocaleDateString('id-ID', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                bookingCard.innerHTML = `
+                    <div class="d-flex justify-between align-center mb-3">
+                        <h3 style="color: var(--primary-color);">Booking #${booking.id}</h3>
+                        <div class="d-flex gap-2">
+                            ${statusBadge}
+                            ${paymentBadge}
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <div>
+                            <p style="color: var(--text-gray); margin-bottom: 0.5rem;">Tipe Kamar</p>
+                            <p style="font-weight: 600;">${escapeHtml(booking.roomType)}</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); margin-bottom: 0.5rem;">Check-in</p>
+                            <p style="font-weight: 600;">${new Date(booking.checkIn).toLocaleDateString('id-ID')}</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); margin-bottom: 0.5rem;">Check-out</p>
+                            <p style="font-weight: 600;">${new Date(booking.checkOut).toLocaleDateString('id-ID')}</p>
+                        </div>
+                        <div>
+                            <p style="color: var(--text-gray); margin-bottom: 0.5rem;">Jumlah Tamu</p>
+                            <p style="font-weight: 600;">${booking.guests} orang</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--secondary-color); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <div class="d-flex justify-between mb-2">
+                            <span>Harga per malam:</span>
+                            <strong>Rp ${booking.pricePerNight.toLocaleString('id-ID')}</strong>
+                        </div>
+                        <div class="d-flex justify-between mb-2">
+                            <span>Jumlah malam:</span>
+                            <strong>${booking.totalNights} malam</strong>
+                        </div>
+                        <div class="d-flex justify-between" style="font-size: 18px; color: var(--accent-color); padding-top: 0.5rem; border-top: 2px solid #ddd;">
+                            <span>Total:</span>
+                            <strong>Rp ${booking.totalPrice.toLocaleString('id-ID')}</strong>
+                        </div>
+                    </div>
+                    
+                    ${booking.specialRequests ? `
+                        <div style="margin-bottom: 1rem;">
+                            <p style="color: var(--text-gray); margin-bottom: 0.5rem;">Permintaan Khusus:</p>
+                            <p>${escapeHtml(booking.specialRequests)}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <p style="color: var(--text-gray); font-size: 14px;">Dipesan pada: ${bookingDate}</p>
+                `;
+                
+                bookingsList.appendChild(bookingCard);
+            });
+        }
+        
+        function logout() {
+            SessionManager.clearSession();
+            document.getElementById('historyContent').style.display = 'none';
+            document.getElementById('loginPrompt').style.display = 'block';
+            document.getElementById('customerEmailInput').value = '';
+        }
+    </script>
+</body>
+</html>

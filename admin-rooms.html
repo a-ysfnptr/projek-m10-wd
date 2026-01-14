@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Manajemen Kamar - Admin Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>Manajemen Kamar</h1>
+                <p>Kelola semua kamar hotel</p>
+            </div>
+            <button onclick="logout()" class="btn btn-secondary">Logout</button>
+        </div>
+
+        <nav class="admin-nav">
+            <ul>
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-rooms.html" class="active">Manajemen Kamar</a></li>
+                <li><a href="admin-facilities.html">Manajemen Fasilitas</a></li>
+                <li><a href="admin-bookings.html">Data Pemesanan</a></li>
+            </ul>
+        </nav>
+
+        <div class="admin-content">
+            <div class="d-flex justify-between align-center mb-3">
+                <h2>Daftar Kamar</h2>
+                <button onclick="openAddRoomModal()" class="btn btn-primary">+ Tambah Kamar</button>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipe Kamar</th>
+                            <th>Harga/Malam</th>
+                            <th>Kapasitas</th>
+                            <th>Ukuran</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="roomsTableBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Room Modal -->
+    <div id="roomModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Tambah Kamar</h2>
+                <button class="close-modal" onclick="closeRoomModal()">&times;</button>
+            </div>
+            <form id="roomForm">
+                <input type="hidden" id="roomId">
+                
+                <div class="form-group">
+                    <label class="form-label">Tipe Kamar *</label>
+                    <input type="text" class="form-control" id="roomType" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Harga per Malam (Rp) *</label>
+                        <input type="number" class="form-control" id="roomPrice" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Kapasitas (orang) *</label>
+                        <input type="number" class="form-control" id="roomCapacity" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ukuran (m²) *</label>
+                        <input type="text" class="form-control" id="roomSize" placeholder="25m²" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status *</label>
+                        <select class="form-select" id="roomAvailable" required>
+                            <option value="true">Tersedia</option>
+                            <option value="false">Tidak Tersedia</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">URL Gambar *</label>
+                    <input type="url" class="form-control" id="roomImage" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Deskripsi *</label>
+                    <textarea class="form-control" id="roomDescription" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Fasilitas (pisahkan dengan koma) *</label>
+                    <input type="text" class="form-control" id="roomAmenities" placeholder="AC, TV LED, WiFi Gratis" required>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeRoomModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script src="./admin.js"></script>
+    <script>
+        checkAdminAuth();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRooms();
+        });
+        
+        function loadRooms() {
+            const rooms = DataManager.getRooms();
+            const tbody = document.getElementById('roomsTableBody');
+            tbody.innerHTML = '';
+            
+            rooms.forEach(room => {
+                const row = document.createElement('tr');
+                const statusBadge = room.available ? 
+                    '<span class="badge badge-success">Tersedia</span>' : 
+                    '<span class="badge badge-danger">Tidak Tersedia</span>';
+                
+                row.innerHTML = `
+                    <td>${room.id}</td>
+                    <td>${escapeHtml(room.type)}</td>
+                    <td>Rp ${room.price.toLocaleString('id-ID')}</td>
+                    <td>${room.capacity} orang</td>
+                    <td>${room.size}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-sm btn-edit" onclick='editRoom(${JSON.stringify(room)})'>Edit</button>
+                            <button class="btn btn-sm btn-delete" onclick="deleteRoom(${room.id})">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function openAddRoomModal() {
+            document.getElementById('modalTitle').textContent = 'Tambah Kamar';
+            document.getElementById('roomForm').reset();
+            document.getElementById('roomId').value = '';
+            document.getElementById('roomModal').classList.add('active');
+        }
+        
+        function closeRoomModal() {
+            document.getElementById('roomModal').classList.remove('active');
+        }
+        
+        function editRoom(room) {
+            document.getElementById('modalTitle').textContent = 'Edit Kamar';
+            document.getElementById('roomId').value = room.id;
+            document.getElementById('roomType').value = room.type;
+            document.getElementById('roomPrice').value = room.price;
+            document.getElementById('roomCapacity').value = room.capacity;
+            document.getElementById('roomSize').value = room.size;
+            document.getElementById('roomImage').value = room.image;
+            document.getElementById('roomDescription').value = room.description;
+            document.getElementById('roomAmenities').value = room.amenities.join(', ');
+            document.getElementById('roomAvailable').value = room.available.toString();
+            document.getElementById('roomModal').classList.add('active');
+        }
+        
+        function deleteRoom(id) {
+            if (!confirm('Apakah Anda yakin ingin menghapus kamar ini?')) return;
+            
+            const rooms = DataManager.getRooms();
+            const updatedRooms = rooms.filter(r => r.id !== id);
+            DataManager.setRooms(updatedRooms);
+            loadRooms();
+            alert('Kamar berhasil dihapus');
+        }
+        
+        document.getElementById('roomForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const roomId = document.getElementById('roomId').value;
+            const roomData = {
+                type: sanitizeInput(document.getElementById('roomType').value),
+                price: parseInt(document.getElementById('roomPrice').value),
+                capacity: parseInt(document.getElementById('roomCapacity').value),
+                size: sanitizeInput(document.getElementById('roomSize').value),
+                image: document.getElementById('roomImage').value,
+                description: sanitizeInput(document.getElementById('roomDescription').value),
+                amenities: document.getElementById('roomAmenities').value.split(',').map(a => a.trim()),
+                available: document.getElementById('roomAvailable').value === 'true'
+            };
+            
+            const rooms = DataManager.getRooms();
+            
+            if (roomId) {
+                // Edit existing room
+                const index = rooms.findIndex(r => r.id === parseInt(roomId));
+                rooms[index] = { ...rooms[index], ...roomData };
+            } else {
+                // Add new room
+                roomData.id = rooms.length > 0 ? Math.max(...rooms.map(r => r.id)) + 1 : 1;
+                rooms.push(roomData);
+            }
+            
+            DataManager.setRooms(rooms);
+            closeRoomModal();
+            loadRooms();
+            alert(roomId ? 'Kamar berhasil diupdate' : 'Kamar berhasil ditambahkan');
+        });
+    </script>
+</body>
+</html>

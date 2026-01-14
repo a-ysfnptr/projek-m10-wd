@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Data Pemesanan - Admin Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>Data Pemesanan</h1>
+                <p>Kelola semua pemesanan konsumen</p>
+            </div>
+            <button onclick="logout()" class="btn btn-secondary">Logout</button>
+        </div>
+
+        <nav class="admin-nav">
+            <ul>
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li><a href="admin-rooms.html">Manajemen Kamar</a></li>
+                <li><a href="admin-facilities.html">Manajemen Fasilitas</a></li>
+                <li><a href="admin-bookings.html" class="active">Data Pemesanan</a></li>
+            </ul>
+        </nav>
+
+        <div class="admin-content">
+            <h2>Semua Pemesanan</h2>
+            
+            <div style="margin-bottom: 2rem;">
+                <label class="form-label">Filter Status:</label>
+                <select class="form-select" id="statusFilter" onchange="loadBookings()" style="max-width: 300px;">
+                    <option value="all">Semua Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Dikonfirmasi</option>
+                </select>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>Telepon</th>
+                            <th>Kamar</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Tamu</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Pembayaran</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Detail Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Detail Pemesanan</h2>
+                <button class="close-modal" onclick="closeBookingModal()">&times;</button>
+            </div>
+            <div id="bookingDetailContent">
+                <!-- Detail will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script src="./admin.js"></script>
+    <script>
+        checkAdminAuth();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadBookings();
+        });
+        
+        function loadBookings() {
+            const bookings = DataManager.getBookings();
+            const filter = document.getElementById('statusFilter').value;
+            const tbody = document.getElementById('bookingsTableBody');
+            tbody.innerHTML = '';
+            
+            let filteredBookings = bookings;
+            if (filter !== 'all') {
+                filteredBookings = bookings.filter(b => b.status === filter);
+            }
+            
+            if (filteredBookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; color: var(--text-gray);">Tidak ada data pemesanan</td></tr>';
+                return;
+            }
+            
+            filteredBookings.reverse().forEach(booking => {
+                const row = document.createElement('tr');
+                
+                const statusBadge = booking.status === 'confirmed' ? 
+                    '<span class="badge badge-success">Dikonfirmasi</span>' : 
+                    '<span class="badge badge-warning">Pending</span>';
+                
+                const paymentBadge = booking.paymentStatus === 'paid' ? 
+                    '<span class="badge badge-success">Lunas</span>' : 
+                    '<span class="badge badge-danger">Belum Bayar</span>';
+                
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${escapeHtml(booking.customerName)}</td>
+                    <td>${escapeHtml(booking.customerEmail)}</td>
+                    <td>${escapeHtml(booking.customerPhone)}</td>
+                    <td>${escapeHtml(booking.roomType)}</td>
+                    <td>${new Date(booking.checkIn).toLocaleDateString('id-ID')}</td>
+                    <td>${new Date(booking.checkOut).toLocaleDateString('id-ID')}</td>
+                    <td>${booking.guests}</td>
+                    <td>Rp ${booking.totalPrice.toLocaleString('id-ID')}</td>
+                    <td>${statusBadge}</td>
+                    <td>${paymentBadge}</td>
+                    <td>
+                        <div class="table-actions">
+                            <button class="btn btn-sm btn-edit" onclick='viewBooking(${JSON.stringify(booking)})'>Detail</button>
+                            ${booking.status === 'pending' ? 
+                                `<button class="btn btn-sm btn-primary" onclick="confirmBooking(${booking.id})">Konfirmasi</button>` : 
+                                ''}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function viewBooking(booking) {
+            const content = document.getElementById('bookingDetailContent');
+            
+            const bookingDate = new Date(booking.createdAt).toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            content.innerHTML = `
+                <div style="padding: 1rem;">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1.5rem;">Booking #${booking.id}</h3>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--text-gray); margin-bottom: 1rem;">Informasi Pemesan</h4>
+                        <p><strong>Nama:</strong> ${escapeHtml(booking.customerName)}</p>
+                        <p><strong>Email:</strong> ${escapeHtml(booking.customerEmail)}</p>
+                        <p><strong>Telepon:</strong> ${escapeHtml(booking.customerPhone)}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <h4 style="color: var(--text-gray); margin-bottom: 1rem;">Detail Pemesanan</h4>
+                        <p><strong>Tipe Kamar:</strong> ${escapeHtml(booking.roomType)}</p>
+                        <p><strong>Check-in:</strong> ${new Date(booking.checkIn).toLocaleDateString('id-ID')}</p>
+                        <p><strong>Check-out:</strong> ${new Date(booking.checkOut).toLocaleDateString('id-ID')}</p>
+                        <p><strong>Jumlah Tamu:</strong> ${booking.guests} orang</p>
+                        <p><strong>Jumlah Malam:</strong> ${booking.totalNights} malam</p>
+                    </div>
+                    
+                    ${booking.specialRequests ? `
+                        <div style="margin-bottom: 2rem;">
+                            <h4 style="color: var(--text-gray); margin-bottom: 1rem;">Permintaan Khusus</h4>
+                            <p>${escapeHtml(booking.specialRequests)}</p>
+                        </div>
+                    ` : ''}
+                    
+                    <div style="background: var(--secondary-color); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Rincian Pembayaran</h4>
+                        <div class="d-flex justify-between mb-2">
+                            <span>Harga per malam:</span>
+                            <strong>Rp ${booking.pricePerNight.toLocaleString('id-ID')}</strong>
+                        </div>
+                        <div class="d-flex justify-between mb-2">
+                            <span>Jumlah malam:</span>
+                            <strong>${booking.totalNights} malam</strong>
+                        </div>
+                        <div class="d-flex justify-between" style="font-size: 20px; color: var(--accent-color); padding-top: 1rem; border-top: 2px solid #ddd;">
+                            <span>Total:</span>
+                            <strong>Rp ${booking.totalPrice.toLocaleString('id-ID')}</strong>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 2rem;">
+                        <p><strong>Status Pemesanan:</strong> ${booking.status === 'confirmed' ? 
+                            '<span class="badge badge-success">Dikonfirmasi</span>' : 
+                            '<span class="badge badge-warning">Pending</span>'}</p>
+                        <p><strong>Status Pembayaran:</strong> ${booking.paymentStatus === 'paid' ? 
+                            '<span class="badge badge-success">Lunas</span>' : 
+                            '<span class="badge badge-danger">Belum Bayar</span>'}</p>
+                        <p style="color: var(--text-gray); font-size: 14px; margin-top: 1rem;">Dipesan pada: ${bookingDate}</p>
+                    </div>
+                    
+                    <button onclick="closeBookingModal()" class="btn btn-secondary" style="width: 100%;">Tutup</button>
+                </div>
+            `;
+            
+            document.getElementById('bookingModal').classList.add('active');
+        }
+        
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+        
+        function confirmBooking(id) {
+            if (!confirm('Konfirmasi pemesanan ini?')) return;
+            
+            const bookings = DataManager.getBookings();
+            const booking = bookings.find(b => b.id === id);
+            if (booking) {
+                booking.status = 'confirmed';
+                booking.paymentStatus = 'paid';
+                DataManager.setBookings(bookings);
+                loadBookings();
+                alert('Pemesanan berhasil dikonfirmasi');
+            }
+        }
+    </script>
+</body>
+</html>

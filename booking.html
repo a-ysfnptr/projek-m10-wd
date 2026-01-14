@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Pemesanan Kamar - Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Grand<span>Hotel</span></a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="rooms.html">Kamar</a></li>
+                <li><a href="booking.html">Pemesanan</a></li>
+                <li><a href="customer-history.html">Riwayat</a></li>
+                <li><a href="admin-login.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Booking Form -->
+    <div style="height: 70px;"></div>
+    <section class="section">
+        <div class="container" style="max-width: 800px;">
+            <div class="section-title">
+                <h2>Form Pemesanan Kamar</h2>
+                <p>Lengkapi data Anda untuk melakukan pemesanan</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <div style="background: var(--white); padding: 2rem; border-radius: 12px; box-shadow: var(--shadow);">
+                <form id="bookingForm">
+                    <input type="hidden" id="csrfToken" name="csrfToken">
+                    
+                    <h3 style="color: var(--primary-color); margin-bottom: 1.5rem;">Data Pemesan</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nama Lengkap *</label>
+                        <input type="text" class="form-control" id="customerName" name="customerName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="customerEmail" name="customerEmail" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nomor Telepon *</label>
+                        <input type="tel" class="form-control" id="customerPhone" name="customerPhone" placeholder="+62 atau 08xx" required>
+                    </div>
+
+                    <h3 style="color: var(--primary-color); margin: 2rem 0 1.5rem;">Detail Pemesanan</h3>
+
+                    <div class="form-group">
+                        <label class="form-label">Pilih Kamar *</label>
+                        <select class="form-select" id="roomId" name="roomId" required>
+                            <option value="">-- Pilih Kamar --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tanggal Check-in *</label>
+                        <input type="date" class="form-control" id="checkIn" name="checkIn" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tanggal Check-out *</label>
+                        <input type="date" class="form-control" id="checkOut" name="checkOut" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Jumlah Tamu *</label>
+                        <input type="number" class="form-control" id="guests" name="guests" min="1" max="10" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Permintaan Khusus (Opsional)</label>
+                        <textarea class="form-control" id="specialRequests" name="specialRequests" rows="4" placeholder="Contoh: Kamar lantai atas, extra bed, dll"></textarea>
+                    </div>
+
+                    <div id="priceInfo" style="background: var(--secondary-color); padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0;">
+                        <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Ringkasan Harga</h4>
+                        <div class="d-flex justify-between mb-2">
+                            <span>Harga per malam:</span>
+                            <strong id="pricePerNight">Rp 0</strong>
+                        </div>
+                        <div class="d-flex justify-between mb-2">
+                            <span>Jumlah malam:</span>
+                            <strong id="totalNights">0</strong>
+                        </div>
+                        <div class="d-flex justify-between" style="font-size: 20px; color: var(--accent-color); padding-top: 1rem; border-top: 2px solid #ddd;">
+                            <span>Total:</span>
+                            <strong id="totalPrice">Rp 0</strong>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Konfirmasi Pemesanan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h3>Grand Hotel</h3>
+                <p>Hotel bintang 5 dengan pelayanan terbaik di kota</p>
+            </div>
+            <div>
+                <h3>Kontak</h3>
+                <p>Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0e676068614e697c6f606a66617a6b62206d6163">[email&#160;protected]</a></p>
+                <p>Telepon: xx xxxx xxxx xxx</p>
+                <p>Alamat: Jl. Pramuka No. xx, Kuningan</p>
+            </div>
+            <div>
+                <h3>Jam Operasional</h3>
+                <p>Check-in: 14:00</p>
+                <p>Check-out: 12:00</p>
+                <p>Resepsionis: 24 Jam</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Grand Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script>
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', function() {
+            // Generate CSRF token
+            document.getElementById('csrfToken').value = CSRFManager.generateToken();
+            
+            // Load rooms into select
+            const rooms = DataManager.getRooms();
+            const roomSelect = document.getElementById('roomId');
+            
+            rooms.forEach(room => {
+                if (room.available) {
+                    const option = document.createElement('option');
+                    option.value = room.id;
+                    option.textContent = `${room.type} - Rp ${room.price.toLocaleString('id-ID')}/malam`;
+                    option.dataset.price = room.price;
+                    roomSelect.appendChild(option);
+                }
+            });
+            
+            // Check for pre-selected room from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomId = urlParams.get('roomId');
+            if (roomId) {
+                roomSelect.value = roomId;
+                updatePrice();
+            }
+            
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('checkIn').min = today;
+            document.getElementById('checkOut').min = today;
+            
+            // Event listeners for price calculation
+            roomSelect.addEventListener('change', updatePrice);
+            document.getElementById('checkIn').addEventListener('change', updatePrice);
+            document.getElementById('checkOut').addEventListener('change', updatePrice);
+            
+            // Form submission
+            document.getElementById('bookingForm').addEventListener('submit', handleBooking);
+        });
+        
+        function updatePrice() {
+            const roomSelect = document.getElementById('roomId');
+            const checkIn = document.getElementById('checkIn').value;
+            const checkOut = document.getElementById('checkOut').value;
+            
+            if (!roomSelect.value || !checkIn || !checkOut) return;
+            
+            const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+            const pricePerNight = parseInt(selectedOption.dataset.price);
+            
+            const checkInDate = new Date(checkIn);
+            const checkOutDate = new Date(checkOut);
+            const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+            
+            if (nights > 0) {
+                document.getElementById('pricePerNight').textContent = `Rp ${pricePerNight.toLocaleString('id-ID')}`;
+                document.getElementById('totalNights').textContent = `${nights} malam`;
+                document.getElementById('totalPrice').textContent = `Rp ${(pricePerNight * nights).toLocaleString('id-ID')}`;
+            }
+        }
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+        
+        function handleBooking(e) {
+            e.preventDefault();
+            
+            const formData = {
+                customerName: sanitizeInput(document.getElementById('customerName').value),
+                customerEmail: sanitizeInput(document.getElementById('customerEmail').value),
+                customerPhone: sanitizeInput(document.getElementById('customerPhone').value),
+                roomId: document.getElementById('roomId').value,
+                checkIn: document.getElementById('checkIn').value,
+                checkOut: document.getElementById('checkOut').value,
+                guests: parseInt(document.getElementById('guests').value),
+                specialRequests: sanitizeInput(document.getElementById('specialRequests').value),
+                csrfToken: document.getElementById('csrfToken').value
+            };
+            
+            // Validate CSRF token
+            if (!CSRFManager.validateToken(formData.csrfToken)) {
+                showAlert('Token keamanan tidak valid. Silakan refresh halaman.', 'error');
+                return;
+            }
+            
+            // Validate form
+            const errors = validateBookingForm(formData);
+            if (errors.length > 0) {
+                showAlert(errors.join(', '), 'error');
+                return;
+            }
+            
+            // Calculate total price
+            const roomSelect = document.getElementById('roomId');
+            const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+            const pricePerNight = parseInt(selectedOption.dataset.price);
+            const checkInDate = new Date(formData.checkIn);
+            const checkOutDate = new Date(formData.checkOut);
+            const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
+            const totalPrice = pricePerNight * nights;
+            
+            // Add booking
+            const booking = {
+                ...formData,
+                roomType: selectedOption.textContent.split(' - ')[0],
+                pricePerNight,
+                totalNights: nights,
+                totalPrice,
+                status: 'pending',
+                paymentStatus: 'unpaid'
+            };
+            
+            DataManager.addBooking(booking);
+            
+            // Set customer session
+            SessionManager.setSession('customer', { email: formData.customerEmail });
+            
+            showAlert('Pemesanan berhasil! Silakan lakukan pembayaran.', 'success');
+            
+            // Reset form
+            document.getElementById('bookingForm').reset();
+            document.getElementById('priceInfo').style.display = 'none';
+            
+            // Redirect to history after 2 seconds
+            setTimeout(() => {
+                window.location.href = 'customer-history.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

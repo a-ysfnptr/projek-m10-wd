@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Admin Login - Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>Admin Login</h1>
+            <p style="text-align: center; color: var(--text-gray); margin-bottom: 2rem;">
+                Masuk ke panel admin Grand Hotel
+            </p>
+            
+            <div id="alertContainer"></div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--secondary-color); text-align: center;">
+                <p style="color: var(--text-gray); font-size: 14px;">Demo Credentials:</p>
+                <p style="color: var(--text-gray); font-size: 14px;">Username: <strong>admin</strong> | Password: <strong>admin123</strong></p>
+                <a href="index.html" style="color: var(--primary-color); text-decoration: none; font-size: 14px;">← Kembali ke Homepage</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script src="./admin.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = sanitizeInput(document.getElementById('username').value);
+            const password = document.getElementById('password').value;
+            
+            const credentials = JSON.parse(localStorage.getItem('adminCredentials'));
+            
+            if (username === credentials.username && simpleHash(password) === credentials.password) {
+                SessionManager.setSession('admin', { username: username });
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                showAlert('Username atau password salah', 'error');
+            }
+        });
+        
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alertContainer.innerHTML = '';
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 3000);
+        }
+        
+        // Check if already logged in
+        if (SessionManager.isAdmin()) {
+            window.location.href = 'admin-dashboard.html';
+        }
+    </script>
+</body>
+</html>

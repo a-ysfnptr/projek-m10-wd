@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Admin Dashboard - Grand Hotel</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Selamat datang di panel admin Grand Hotel</p>
+            </div>
+            <button onclick="logout()" class="btn btn-secondary">Logout</button>
+        </div>
+
+        <nav class="admin-nav">
+            <ul>
+                <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="admin-rooms.html">Manajemen Kamar</a></li>
+                <li><a href="admin-facilities.html">Manajemen Fasilitas</a></li>
+                <li><a href="admin-bookings.html">Data Pemesanan</a></li>
+            </ul>
+        </nav>
+
+        <!-- Statistics -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Kamar</h3>
+                <div class="stat-number" id="totalRooms">0</div>
+                <div class="stat-label">Kamar tersedia</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Fasilitas</h3>
+                <div class="stat-number" id="totalFacilities">0</div>
+                <div class="stat-label">Fasilitas aktif</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Pemesanan</h3>
+                <div class="stat-number" id="totalBookings">0</div>
+                <div class="stat-label">Semua pemesanan</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending</h3>
+                <div class="stat-number" id="pendingBookings">0</div>
+                <div class="stat-label">Menunggu konfirmasi</div>
+            </div>
+        </div>
+
+        <!-- Recent Bookings -->
+        <div class="admin-content">
+            <h2>Pemesanan Terbaru</h2>
+            <div style="overflow-x: auto;">
+                <table class="table" id="recentBookingsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>Email</th>
+                            <th>Kamar</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentBookingsBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script src="./admin.js"></script>
+    <script>
+        // Check admin authentication
+        checkAdminAuth();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadRecentBookings();
+        });
+        
+        function loadDashboardStats() {
+            const rooms = DataManager.getRooms();
+            const facilities = DataManager.getFacilities();
+            const bookings = DataManager.getBookings();
+            
+            document.getElementById('totalRooms').textContent = rooms.length;
+            document.getElementById('totalFacilities').textContent = facilities.filter(f => f.status === 'active').length;
+            document.getElementById('totalBookings').textContent = bookings.length;
+            document.getElementById('pendingBookings').textContent = bookings.filter(b => b.status === 'pending').length;
+        }
+        
+        function loadRecentBookings() {
+            const bookings = DataManager.getBookings();
+            const tbody = document.getElementById('recentBookingsBody');
+            
+            if (bookings.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-gray);">Belum ada pemesanan</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            const recentBookings = bookings.slice(-10).reverse();
+            
+            recentBookings.forEach(booking => {
+                const row = document.createElement('tr');
+                
+                const statusBadge = booking.status === 'confirmed' ? 
+                    '<span class="badge badge-success">Dikonfirmasi</span>' : 
+                    '<span class="badge badge-warning">Pending</span>';
+                
+                row.innerHTML = `
+                    <td>#${booking.id}</td>
+                    <td>${escapeHtml(booking.customerName)}</td>
+                    <td>${escapeHtml(booking.customerEmail)}</td>
+                    <td>${escapeHtml(booking.roomType)}</td>
+                    <td>${new Date(booking.checkIn).toLocaleDateString('id-ID')}</td>
+                    <td>${new Date(booking.checkOut).toLocaleDateString('id-ID')}</td>
+                    <td>Rp ${booking.totalPrice.toLocaleString('id-ID')}</td>
+                    <td>${statusBadge}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

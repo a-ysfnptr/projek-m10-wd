@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon-atoms.png" type="image/png">
+    <title>Grand Hotel - Luxury Accommodation</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">Grand<span>Hotel</span></a>
+            <ul class="nav-menu">
+                <li><a href="index.html">Beranda</a></li>
+                <li><a href="rooms.html">Kamar</a></li>
+                <li><a href="booking.html">Pemesanan</a></li>
+                <li><a href="customer-history.html">Riwayat</a></li>
+                <li><a href="admin-login.html">Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" style="background-image: url('https://mgx-backend-cdn.metadl.com/generate/images/906432/2026-01-14/110d5c0c-93d9-4ab0-85cb-70ef7e9f807f.png');">
+        <div class="hero-content">
+            <h1>Selamat Datang di Grand Hotel</h1>
+            <p>Pengalaman menginap mewah dengan pelayanan terbaik dan fasilitas lengkap</p>
+            <a href="rooms.html" class="btn btn-primary">Lihat Kamar</a>
+            <a href="booking.html" class="btn btn-secondary">Pesan Sekarang</a>
+        </div>
+    </section>
+
+    <!-- Featured Rooms -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Kamar Kami</h2>
+                <p>Pilih kamar yang sesuai dengan kebutuhan Anda</p>
+            </div>
+            <div class="cards-grid" id="featuredRooms">
+                <!-- Rooms will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Facilities -->
+    <section class="section" style="background-color: var(--white);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Fasilitas Hotel</h2>
+                <p>Nikmati berbagai fasilitas premium untuk kenyamanan Anda</p>
+            </div>
+            <div class="cards-grid" id="facilitiesList">
+                <!-- Facilities will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section" style="background: linear-gradient(135deg, var(--primary-color), #0d3319); color: var(--white); text-align: center;">
+        <div class="container">
+            <h2 style="color: var(--white); margin-bottom: 1rem;">Siap Untuk Pengalaman Menginap Terbaik?</h2>
+            <p style="font-size: 18px; margin-bottom: 2rem;">Pesan kamar Anda sekarang dan nikmati penawaran spesial</p>
+            <a href="booking.html" class="btn btn-accent">Pesan Sekarang</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h3>Grand Hotel</h3>
+                <p>Hotel bintang 5 dengan pelayanan terbaik di kota</p>
+            </div>
+            <div>
+                <h3>Kontak</h3>
+                <p>Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="543d3a323b143326353a303c3b2031387a373b39">[email&#160;protected]</a></p>
+                <p>Telepon: xx xxxx xxxx xxx</p>
+                <p>Alamat: Jl. Pramuka No. XX, Kuningan</p>
+            </div>
+            <div>
+                <h3>Jam Operasional</h3>
+                <p>Check-in: 14:00</p>
+                <p>Check-out: 12:00</p>
+                <p>Resepsionis: 24 Jam</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Grand Hotel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="./data.js"></script>
+    <script src="./security.js"></script>
+    <script src="./script.js"></script>
+</body>
+</html>
